@@ -2,7 +2,7 @@ fastapi
 uvicorn
 streamlit
 sentence-transformers
-faiss-gpu
+faiss-cpu
 pymupdf
 python-dotenv
 pytest
@@ -12,3 +12,7 @@ accelerate
 python-telegram-bot
 requests
 pymupdf4llm
+numpy
+mypy
+pydantic
+ollama
