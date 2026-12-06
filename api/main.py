@@ -20,8 +20,14 @@ class SearchRequest(BaseModel):
     query: str
     top_k: int = 3
 
+class SearchResult(BaseModel):
+    text: str
+    source: str
+    distance: float
+    page: int | None = None
+
 class SearchResponse(BaseModel):
-    results: List[Dict[str, Union[str, float]]]
+    results: List[SearchResult]
 
 
 @asynccontextmanager
@@ -62,10 +68,13 @@ async def search_endpoint(request: SearchRequest) -> SearchResponse:
     
     results = []                                                          # answer forming
     for i, idx in enumerate(indices[0]):
+        if idx == -1:
+            continue
         chunk_data = chunks[idx]
         results.append({
             "text": chunk_data["text"],
             "source": chunk_data["source"],
+            "page": chunk_data.get("page"),
             "distance": float(distances[0][i])
         })
     
