@@ -104,15 +104,22 @@ async def handle_message(update: Update, _context: ContextTypes.DEFAULT_TYPE) ->
         await update.message.reply_text("😕 Ничего не найдено по вашему запросу.")
         return
 
-    message = f"📖 *Результаты поиска по запросу:*\n_{query}_\n\n"                   # forming understandable message with results
+    message = f"📖 *результаты поиска по запросу:*\n_{query}_\n\n"                   # forming understandable message with results
     for i, chunk in enumerate(results, 1):
         text = chunk.get("text", "").strip()
         source = chunk.get("source", "Неизвестный источник")
+        page = chunk.get("page")
         distance = chunk.get("distance", 0)
+
+        if page is not None:
+            source += f", стр. {page}"
+
         if len(text) > 400:                                                          # truncating long chunks for readability
             text = truncate_by_sentence(text, 400)
-        message += f"{i}. *{source}* (сходство: {distance * 100:.1f}% )\n"
+
+        message += f"{i}. *{source}* (сходство: {distance * 100:.1f}%)\n"
         message += f"   {text}\n\n"
+
 
     if len(message) > 4096:                                                          # telegram message limit is 4096 chars - splitting if needed
         for x in range(0, len(message), 4096):

@@ -116,7 +116,14 @@ async def handle_message(update: Update, _context: ContextTypes.DEFAULT_TYPE) ->
     message = f"🧠 *Ответ:*\n{answer}\n\n"                                                  # forming understandable message with results
     message += "📚 *Источники:*\n"
     for i, chunk in enumerate(results, 1):
-        message += f"{i}. {chunk["source"]} (сходство: {chunk["distance"] * 100:.1f}% )\n"
+        source = chunk.get("source", "Источник не найден")
+        distance = chunk.get("distance")
+        page = chunk.get("page")
+
+        if page is not None:
+            source += f", стр. {page}"
+
+        message += f"{i}. *{source}* (сходство: {distance * 100:.1f}% )\n"
     
     
     if len(message) > 4096:                                                                 # telegram message limit is 4096 chars - splitting if needed
